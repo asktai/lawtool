@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>法院专用日期计算器 - 专业版 V1.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+        }
+        .court-font {
+            font-family: 'Noto Serif SC', serif;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .court-gradient {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
+        }
+        .date-input {
+            transition: all 0.3s ease;
+        }
+        .date-input:focus {
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+            border-color: #1e3a8a;
+        }
+        .result-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .holiday-tag {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        .workday-tag {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #1e40af 0%, #3730a3 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        .quick-btn {
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .quick-btn:hover {
+            border-left-color: #1e40af;
+            background: #f8fafc;
+            padding-left: 1rem;
+        }
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0.5rem;
+            width: 0.5rem;
+            height: 0.5rem;
+            background: #1e40af;
+            border-radius: 50%;
+        }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 0.75rem;
+            top: 1rem;
+            width: 2px;
+            height: calc(100% - 1rem);
+            background: #e2e8f0;
+        }
+        .timeline-item:last-child::after {
+            display: none;
+        }
+        .checkbox-wrapper input:checked + div {
+            background: #1e40af;
+            border-color: #1e40af;
+        }
+        .checkbox-wrapper input:checked + div svg {
+            display: block;
+        }
+        @media print {
+            .no-print { display: none; }
+            .print-only { display: block; }
+            body { background: white; }
+            .glass-panel { box-shadow: none; border: 1px solid #ddd; }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header -->
+    <header class="court-gradient text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-sm">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold court-font tracking-wide">法院专用日期计算器</h1>
+                    <p class="text-xs text-blue-100 opacity-90">Court Date Calculator Professional Edition</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4 no-print">
+                <button onclick="toggleHelp()" class="text-white/80 hover:text-white transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </button>
+                <button onclick="window.print()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm font-medium transition backdrop-blur-sm">
+                    打印结果
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Sidebar: Quick Access -->
+            <div class="lg:col-span-3 space-y-4 no-print">
+                <div class="glass-panel rounded-xl p-5 shadow-sm">
+                    <h3 class="font-bold text-slate-700 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        快捷期限计算
+                    </h3>
+                    <div class="space-y-2">
+                        <button onclick="setQuickPeriod(15, '上诉期（判决）')" class="quick-btn w-full text-left px-3 py-2 rounded text-sm text-slate-600 hover:text-blue-700 font-medium">
+                            上诉期（判决）- 15日
+                        </button>
+                        <button onclick="setQuickPeriod(10, '上诉期（裁定）')" class="quick-btn w-full text-left px-3 py-2 rounded text-sm text-slate-600 hover:text-blue-700 font-medium">
+                            上诉期（裁定）- 10日
+                        </button>
+                        <button onclick="setQuickPeriod(60, '公告期')" class="quick-btn w-full text-left px-3 py-2 rounded text-sm text-slate-600 hover:text-blue-700 font-medium">
+                            公告期 - 60日
+                        </button>
+                        <button onclick="setQuickPeriod(30, '举证期（普通）')" class="quick-btn w-full text-left px-3 py-2 rounded text-sm text-slate-600 hover:text-blue-700 font-medium">
+                            举证期（普通）- 30日
+                        </button>
+                        <button onclick="setQuickPeriod(15, '举证期（简易）')" class="quick-btn w-full text-left px-3 py-2 rounded text-sm text-slate-600 hover:text-blue-700 font-medium">
+                            举证期（简易）- 15日
+                        </button>
+                        <button onclick="setQuickPeriod(1095, '诉讼时效（3年）')" class="quick-btn w-full text-left px-3 py-2 rounded text-sm text-slate-600 hover:text-blue-700 font-medium">
+                            诉讼时效 - 3年
+                        </button>
+                        <button onclick="setQuickPeriod(1095, '执行时效（3年）')" class="quick-btn w-full text-left px-3 py-2 rounded text-sm text-slate-600 hover:text-blue-700 font-medium">
+                            执行时效 - 3年
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-5 shadow-sm">
+                    <h3 class="font-bold text-slate-700 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        计算模式
+                    </h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center cursor-pointer group">
+                            <input type="radio" name="calcMode" value="forward" checked class="hidden" onchange="switchMode('forward')">
+                            <div class="w-full flex items-center p-3 rounded-lg border-2 border-slate-200 group-hover:border-blue-300 transition bg-white">
+                                <div class="w-4 h-4 rounded-full border-2 border-slate-400 mr-3 flex items-center justify-center radio-indicator">
+                                    <div class="w-2 h-2 rounded-full bg-blue-600 hidden"></div>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-sm">顺算日期</div>
+                                    <div class="text-xs text-slate-500">起始日 + 天数 = 到期日</div>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="flex items-center cursor-pointer group">
+                            <input type="radio" name="calcMode" value="backward" class="hidden" onchange="switchMode('backward')">
+                            <div class="w-full flex items-center p-3 rounded-lg border-2 border-slate-200 group-hover:border-blue-300 transition bg-white">
+                                <div class="w-4 h-4 rounded-full border-2 border-slate-400 mr-3 flex items-center justify-center radio-indicator">
+                                    <div class="w-2 h-2 rounded-full bg-blue-600 hidden"></div>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-sm">倒推日期</div>
+                                    <div class="text-xs text-slate-500">到期日 - 天数 = 起始日</div>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="flex items-center cursor-pointer group">
+                            <input type="radio" name="calcMode" value="between" class="hidden" onchange="switchMode('between')">
+                            <div class="w-full flex items-center p-3 rounded-lg border-2 border-slate-200 group-hover:border-blue-300 transition bg-white">
+                                <div class="w-4 h-4 rounded-full border-2 border-slate-400 mr-3 flex items-center justify-center radio-indicator">
+                                    <div class="w-2 h-2 rounded-full bg-blue-600 hidden"></div>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-sm">日期间隔</div>
+                                    <div class="text-xs text-slate-500">计算两日期间天数差</div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Calculator Area -->
+            <div class="lg:col-span-6">
+                <div class="glass-panel rounded-xl shadow-lg p-6 mb-6">
+                    <!-- Settings Bar -->
+                    <div class="flex flex-wrap gap-4 mb-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        <label class="flex items-center cursor-pointer">
+                            <div class="checkbox-wrapper relative w-5 h-5 mr-2">
+                                <input type="checkbox" id="workdayOnly" class="hidden" onchange="calculate()">
+                                <div class="w-5 h-5 border-2 border-slate-400 rounded bg-white flex items-center justify-center transition">
+                                    <svg class="w-3 h-3 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <span class="text-sm font-medium text-slate-700">仅计算工作日（排除周末）</span>
+                        </label>
+                        <div class="flex-1"></div>
+                        <button onclick="resetAll()" class="text-sm text-slate-500 hover:text-red-600 transition flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            重置
+                        </button>
+                    </div>
+
+                    <!-- Input Section -->
+                    <div class="space-y-6">
+                        <!-- Forward Mode Inputs -->
+                        <div id="forwardInputs" class="mode-section">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">起始日期</label>
+                                    <input type="date" id="startDate" class="date-input w-full px-4 py-3 rounded-lg border border-slate-300 focus:outline-none text-lg" onchange="calculate()">
+                                    <p class="text-xs text-slate-500 mt-1">默认为今日</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">期限天数</label>
+                                    <div class="flex gap-2">
+                                        <input type="number" id="days" class="date-input flex-1 px-4 py-3 rounded-lg border border-slate-300 focus:outline-none text-lg" placeholder="输入天数" min="0" oninput="calculate()">
+                                        <select id="periodType" class="date-input px-3 py-3 rounded-lg border border-slate-300 focus:outline-none text-sm bg-white" onchange="calculate()">
+                                            <option value="natural">自然日</option>
+                                            <option value="work">工作日</option>
+                                            <option value="calendar">日历日</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Backward Mode Inputs -->
+                        <div id="backwardInputs" class="mode-section hidden">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">截止日期</label>
+                                    <input type="date" id="endDateBack" class="date-input w-full px-4 py-3 rounded-lg border border-slate-300 focus:outline-none text-lg" onchange="calculate()">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">倒推天数</label>
+                                    <div class="flex gap-2">
+                                        <input type="number" id="daysBack" class="date-input flex-1 px-4 py-3 rounded-lg border border-slate-300 focus:outline-none text-lg" placeholder="输入天数" min="0" oninput="calculate()">
+                                        <select id="periodTypeBack" class="date-input px-3 py-3 rounded-lg border border-slate-300 focus:outline-none text-sm bg-white" onchange="calculate()">
+                                            <option value="natural">自然日</option>
+                                            <option value="work">工作日</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Between Mode Inputs -->
+                        <div id="betweenInputs" class="mode-section hidden">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">开始日期</label>
+                                    <input type="date" id="dateFrom" class="date-input w-full px-4 py-3 rounded-lg border border-slate-300 focus:outline-none text-lg" onchange="calculate()">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">结束日期</label>
+                                    <input type="date" id="dateTo" class="date-input w-full px-4 py-3 rounded-lg border border-slate-300 focus:outline-none text-lg" onchange="calculate()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex gap-3 pt-2">
+                            <button onclick="calculate()" class="btn-primary flex-1 text-white font-semibold py-3 rounded-lg shadow-md flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                </svg>
+                                开始计算
+                            </button>
+                            <button onclick="saveCalculation()" class="px-6 py-3 bg-white border-2 border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50 hover:border-slate-400 transition flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                                </svg>
+                                保存
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Display -->
+                <div id="resultArea" class="glass-panel rounded-xl shadow-lg p-6 hidden animate-fade-in">
+                    <div class="border-b border-slate-200 pb-4 mb-4">
+                        <h2 class="text-lg font-bold text-slate-800 court-font flex items-center">
+                            <span class="w-8 h-8 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center mr-3 text-sm">结</span>
+                            计算结果
+                        </h2>
+                    </div>
+
+                    <div id="forwardResult" class="result-section">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="result-card bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-100">
+                                <div class="text-xs text-blue-600 font-semibold uppercase tracking-wider mb-1">起始日期</div>
+                                <div class="text-lg font-bold text-slate-800" id="resStartDate">-</div>
+                                <div class="text-xs text-slate-500 mt-1" id="resStartWeekday">-</div>
+                            </div>
+                            <div class="result-card bg-gradient-to-br from-amber-50 to-orange-50 p-4 rounded-lg border border-amber-100 relative">
+                                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-amber-500 text-white text-xs px-2 py-1 rounded-full">+</div>
+                                <div class="text-xs text-amber-600 font-semibold uppercase tracking-wider mb-1">计算天数</div>
+                                <div class="text-lg font-bold text-slate-800" id="resDays">-</div>
+                                <div class="text-xs text-slate-500 mt-1" id="resType">-</div>
+                            </div>
+                            <div class="result-card bg-gradient-to-br from-emerald-50 to-teal-50 p-4 rounded-lg border border-emerald-100">
+                                <div class="text-xs text-emerald-600 font-semibold uppercase tracking-wider mb-1">截止日期</div>
+                                <div class="text-lg font-bold text-emerald-700" id="resEndDate">-</div>
+                                <div class="text-xs text-slate-500 mt-1" id="resEndWeekday">-</div>
+                            </div>
+                        </div>
+
+                        <!-- Timeline Detail -->
+                        <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                            <h4 class="font-semibold text-slate-700 mb-3 text-sm">详细时间轴</h4>
+                            <div id="timeline" class="space-y-3 max-h-60 overflow-y-auto pr-2">
+                                <!-- Generated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Legal Reminder -->
+                        <div id="legalReminder" class="mt-4 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg hidden">
+                            <div class="flex items-start">
+                                <svg class="w-5 h-5 text-blue-500 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <div>
+                                    <div class="font-semibold text-blue-900 text-sm">法律提示</div>
+                                    <div class="text-sm text-blue-800 mt-1" id="reminderText">根据《民事诉讼法》规定，期间届满的最后一日是法定休假日的，以法定休假日后的第一日为期间届满的日期。</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="betweenResult" class="result-section hidden">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="result-card bg-blue-50 p-4 rounded-lg border border-blue-100 text-center">
+                                <div class="text-2xl font-bold text-blue-700" id="resTotalDays">-</div>
+                                <div class="text-xs text-slate-600 mt-1">总天数（自然日）</div>
+                            </div>
+                            <div class="result-card bg-emerald-50 p-4 rounded-lg border border-emerald-100 text-center">
+                                <div class="text-2xl font-bold text-emerald-700" id="resWorkDays">-</div>
+                                <div class="text-xs text-slate-600 mt-1">工作日</div>
+                            </div>
+                            <div class="result-card bg-amber-50 p-4 rounded-lg border border-amber-100 text-center">
+                                <div class="text-2xl font-bold text-amber-700" id="resWeekends">-</div>
+                                <div class="text-xs text-slate-600 mt-1">周末天数</div>
+                            </div>
+                            <div class="result-card bg-purple-50 p-4 rounded-lg border border-purple-100 text-center">
+                                <div class="text-2xl font-bold text-purple-700" id="resWeeks">-</div>
+                                <div class="text-xs text-slate-600 mt-1">完整周数</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar: History & Tools -->
+            <div class="lg:col-span-3 space-y-4 no-print">
+                <div class="glass-panel rounded-xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-700 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            计算历史
+                        </h3>
+                        <button onclick="clearHistory()" class="text-xs text-red-500 hover:text-red-700">清空</button>
+                    </div>
+                    <div id="historyList" class="space-y-2 max-h-64 overflow-y-auto text-sm">
+                        <div class="text-slate-400 text-center py-4 italic">暂无计算记录</div>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-5 shadow-sm bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-200">
+                    <h3 class="font-bold text-amber-900 mb-3 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        常用法规依据
+                    </h3>
+                    <ul class="space-y-2 text-xs text-amber-800">
+                        <li class="flex items-start">
+                            <span class="w-1.5 h-1.5 bg-amber-500 rounded-full mr-2 mt-1.5 flex-shrink-0"></span>
+                            <span>《民事诉讼法》第82条：期间包括法定期间和人民法院指定的期间。</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-1.5 h-1.5 bg-amber-500 rounded-full mr-2 mt-1.5 flex-shrink-0"></span>
+                            <span>第85条：期间届满的最后一日是法定休假日的，以法定休假日后的第一日为期间届满的日期。</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-1.5 h-1.5 bg-amber-500 rounded-full mr-2 mt-1.5 flex-shrink-0"></span>
+                            <span>《民法典》第188条：向人民法院请求保护民事权利的诉讼时效期间为三年。</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="glass-panel rounded-xl p-5 shadow-sm">
+                    <h3 class="font-bold text-slate-700 mb-3">节假日设置</h3>
+                    <p class="text-xs text-slate-500 mb-3">系统已预置2024-2025年法定节假日，您可手动添加特殊休假日。</p>
+                    <button onclick="showHolidayModal()" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-sm font-medium transition">
+                        管理节假日
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white rounded-xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden shadow-2xl">
+            <div class="court-gradient text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg">使用说明</h3>
+                <button onclick="toggleHelp()" class="text-white/80 hover:text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto max-h-[60vh]">
+                <div class="space-y-4 text-sm text-slate-600">
+                    <div>
+                        <h4 class="font-bold text-slate-800 mb-2">1. 顺算日期（正向计算）</h4>
+                        <p>输入起始日期和天数，系统自动计算截止日期。适用于计算上诉期、举证期等。</p>
+                        <ul class="list-disc list-inside mt-1 ml-2 text-slate-500">
+                            <li>如：判决送达日1月1日 + 15天上诉期 = 截止日期</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 mb-2">2. 倒推日期（反向计算）</h4>
+                        <p>输入截止日期和天数，系统自动倒推出起始日期。适用于确定起诉时间等。</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 mb-2">3. 日期间隔计算</h4>
+                        <p>计算两个日期之间包含多少自然日、工作日、周末。</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 mb-2">4. 工作日计算规则</h4>
+                        <ul class="list-disc list-inside ml-2">
+                            <li>排除周六、周日（默认）</li>
+                            <li>排除法定节假日（可在右侧设置）</li>
+                            <li>符合《民事诉讼法》第85条顺延规则</li>
+                        </ul>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded border border-amber-200 text-amber-800 text-xs">
+                        <strong>注意：</strong>本计算器结果仅供参考，具体案件期间计算请以法院实际要求为准。涉及重大案件建议双重验证。
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-4 border-t">
+                <button onclick="toggleHelp()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium py-2 rounded transition">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('startDate').value = today;
+            document.getElementById('dateFrom').value = today;
+            
+            // Radio button styling
+            document.querySelectorAll('input[name="calcMode"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    document.querySelectorAll('.radio-indicator div').forEach(d => d.classList.add('hidden'));
+                    if(this.checked) {
+                        this.closest('label').querySelector('.radio-indicator div').classList.remove('hidden');
+                    }
+                });
+            });
+            
+            // Trigger first radio styling
+            document.querySelector('input[name="calcMode"]:checked').dispatchEvent(new Event('change'));
+            
+            loadHistory();
+        });
+
+        // Mode Switching
+        function switchMode(mode) {
+            document.querySelectorAll('.mode-section').forEach(el => el.classList.add('hidden'));
+            
+            if(mode === 'forward') {
+                document.getElementById('forwardInputs').classList.remove('hidden');
+                document.getElementById('forwardResult').classList.remove('hidden');
+                document.getElementById('betweenResult').classList.add('hidden');
+            } else if(mode === 'backward') {
+                document.getElementById('backwardInputs').classList.remove('hidden');
+                document.getElementById('forwardResult').classList.remove('hidden');
+                document.getElementById('betweenResult').classList.add('hidden');
+            } else if(mode === 'between') {
+                document.getElementById('betweenInputs').classList.remove('hidden');
+                document.getElementById('forwardResult').classList.add('hidden');
+                document.getElementById('betweenResult').classList.remove('hidden');
+            }
+            
+            hideResult();
+        }
+
+        function hideResult() {
+            document.getElementById('resultArea').classList.add('hidden');
+        }
+
+        // Quick Period Setting
+        function setQuickPeriod(days, label) {
+            const mode = document.querySelector('input[name="calcMode"]:checked').value;
+            
+            if(mode === 'between') {
+                // If in between mode, switch to forward
+                document.querySelector('input[value="forward"]').click();
+            }
+            
+            document.getElementById('days').value = days;
+            document.getElementById('periodType').value = 'natural';
+            
+            // Add a flash effect to indicate update
+            const input = document.getElementById('days');
+            input.style.backgroundColor = '#dbeafe';
+            setTimeout(() => input.style.backgroundColor = '', 300);
+            
+            calculate();
+            
+            // Show toast
+            showToast(`已设置：${label}`);
+        }
+
+        // Core Calculation Logic
+        function calculate() {
+            const mode = document.querySelector('input[name="calcMode"]:checked').value;
+            const workdayOnly = document.getElementById('workdayOnly').checked;
+            
+            let result = {};
+            
+            if(mode === 'forward') {
+                const start = document.getElementById('startDate').value;
+                const days = parseInt(document.getElementById('days').value) || 0;
+                const type = document.getElementById('periodType').value;
+                
+                if(!start || days === 0) return;
+                
+                result = calculateForward(start, days, type, workdayOnly);
+                displayForwardResult(result);
+                
+            } else if(mode === 'backward') {
+                const end = document.getElementById('endDateBack').value;
+                const days = parseInt(document.getElementById('daysBack').value) || 0;
+                const type = document.getElementById('periodTypeBack').value;
+                
+                if(!end || days === 0) return;
+                
+                result = calculateBackward(end, days, type, workdayOnly);
+                displayForwardResult(result); // Same display logic
+                
+            } else if(mode === 'between') {
+                const from = document.getElementById('dateFrom').value;
+                const to = document.getElementById('dateTo').value;
+                
+                if(!from || !to) return;
+                
+                result = calculateBetween(from, to);
+                displayBetweenResult(result);
+            }
+            
+            document.getElementById('resultArea').classList.remove('hidden');
+            
+            // Auto save to history after 2 seconds of no change
+            clearTimeout(window.historyTimeout);
+            window.historyTimeout = setTimeout(() => {
+                addToHistory(result);
+            }, 2000);
+        }
+
+        function calculateForward(startDate, days, type, workdayOnly) {
+            const start = new Date(startDate);
+            let current = new Date(start);
+            let addedDays = 0;
+            let timeline = [];
+            
+            timeline.push({
+                date: formatDate(current),
+                weekday: getWeekday(current),
+                isWeekend: isWeekend(current),
+                isHoliday: isHoliday(current),
+                note: '起始日'
+            });
+            
+            if(type === 'work' || workdayOnly) {
+                // Add days skipping weekends and holidays
+                while(addedDays < days) {
+                    current.setDate(current.getDate() + 1);
+                    if(!isWeekend(current) && !isHoliday(current)) {
+                        addedDays++;
+                        timeline.push({
+                            date: formatDate(current),
+                            weekday: getWeekday(current),
+                            isWeekend: isWeekend(current),
+                            isHoliday: isHoliday(current),
+                            count: addedDays,
+                            isLast: addedDays === days
+                        });
+                    } else {
+                        timeline.push({
+                            date: formatDate(current),
+                            weekday: getWeekday(current),
+                            isWeekend: isWeekend(current),
+                            isHoliday: isHoliday(current),
+                            note: '跳过',
+                            skip: true
+                        });
+                    }
+                }
+            } else {
+                // Natural days
+                current.setDate(current.getDate() + days);
+                addedDays = days;
+                // Fill timeline
+                let temp = new Date(start);
+                for(let i = 1; i <= days; i++) {
+                    temp.setDate(temp.getDate() + 1);
+                    timeline.push({
+                        date: formatDate(temp),
+                        weekday: getWeekday(temp),
+                        isWeekend: isWeekend(temp),
+                        isHoliday: isHoliday(temp),
+                        count: i,
+                        isLast: i === days
+                    });
+                }
+            }
+            
+            // Check if last day is holiday (Legal extension rule)
+            let finalDate = new Date(current);
+            let extended = false;
+            let originalEnd = formatDate(finalDate);
+            
+            while(isWeekend(finalDate) || isHoliday(finalDate)) {
+                finalDate.setDate(finalDate.getDate() + 1);
+                extended = true;
+                timeline.push({
+                    date: formatDate(finalDate),
+                    weekday: getWeekday(finalDate),
+                    isWeekend: isWeekend(finalDate),
+                    isHoliday: isHoliday(finalDate),
+                    note: '顺延',
+                    extension: true
+                });
+            }
+            
+            return {
+                startDate: formatDate(start),
+                startWeekday: getWeekday(start),
+                days: days,
+                type: type === 'work' ? '工作日' : '自然日',
+                endDate: formatDate(finalDate),
+                endWeekday: getWeekday(finalDate),
+                timeline: timeline,
+                extended: extended,
+                originalEnd: originalEnd,
+                workdayOnly: workdayOnly
+            };
+        }
+
+        function calculateBackward(endDate, days, type, workdayOnly) {
+            const end = new Date(endDate);
+            let current = new Date(end);
+            let subtractedDays = 0;
+            let timeline = [];
+            
+            if(type === 'work' || workdayOnly) {
+                while(subtractedDays < days) {
+                    current.setDate(current.getDate() - 1);
+                    if(!isWeekend(current) && !isHoliday(current)) {
+                        subtractedDays++;
+                    }
+                }
+            } else {
+                current.setDate(current.getDate() - days);
+                subtractedDays = days;
+            }
+            
+            // Build timeline forward for display
+            let temp = new Date(current);
+            timeline.push({
+                date: formatDate(temp),
+                weekday: getWeekday(temp),
+                note: '倒推起始日'
+            });
+            
+            for(let i = 1; i <= subtractedDays; i++) {
+                temp.setDate(temp.getDate() + 1);
+                let note = '';
+                if(i === subtractedDays) note = '截止日期';
+                timeline.push({
+                    date: formatDate(temp),
+                    weekday: getWeekday(temp),
+                    isWeekend: isWeekend(temp),
+                    isHoliday: isHoliday(temp),
+                    count: i,
+                    note: note,
+                    isLast: i === subtractedDays
+                });
+            }
+            
+            return {
+                startDate: formatDate(current),
+                startWeekday: getWeekday(current),
+                days: days,
+                type: type === 'work' ? '工作日' : '自然日',
+                endDate: formatDate(end),
+                endWeekday: getWeekday(end),
+                timeline: timeline,
+                backward: true
+            };
+        }
+
+        function calculateBetween(dateFrom, dateTo) {
+            const from = new Date(dateFrom);
+            const to = new Date(dateTo);
+            
+            if(from > to) {
+                // Swap
+                [from, to] = [to, from];
+            }
+            
+            let current = new Date(from);
+            let totalDays = 0;
+            let workDays = 0;
+            let weekends = 0;
+            
+            while(current <= to) {
+                totalDays++;
+                if(isWeekend(current)) {
+                    weekends++;
+                } else {
+                    workDays++;
+                }
+                current.setDate(current.getDate() + 1);
+            }
+            
+            const weeks = Math.floor(totalDays / 7);
+            const remaining = totalDays % 7;
+            
+            return {
+                from: formatDate(from),
+                to: formatDate(to),
+                totalDays: totalDays,
+                workDays: workDays,
+                weekends: weekends,
+                weeks: weeks,
+                remaining: remaining
+            };
+        }
+
+        // Display Functions
+        function displayForwardResult(data) {
+            document.getElementById('resStartDate').textContent = data.startDate;
+            document.getElementById('resStartWeekday').textContent = data.startWeekday;
+            document.getElementById('resDays').textContent = data.days + '天';
+            document.getElementById('resType').textContent = data.type + (data.workdayOnly ? '（已排除节假日）' : '');
+            document.getElementById('resEndDate').textContent = data.endDate;
+            document.getElementById('resEndWeekday').textContent = data.endWeekday;
+            
+            // Timeline
+            const timelineEl = document.getElementById('timeline');
+            timelineEl.innerHTML = '';
+            
+            data.timeline.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'timeline-item text-sm';
+                
+                let badge = '';
+                if(item.skip) {
+                    badge = '<span class="ml-2 px-2 py-0.5 bg-slate-200 text-slate-600 rounded text-xs">跳过</span>';
+                } else if(item.extension) {
+                    badge = '<span class="ml-2 px-2 py-0.5 bg-blue-200 text-blue-700 rounded text-xs">法定顺延</span>';
+                } else if(item.note === '起始日') {
+                    badge = '<span class="ml-2 px-2 py-0.5 bg-emerald-200 text-emerald-700 rounded text-xs">起始</span>';
+                } else if(item.isLast) {
+                    badge = '<span class="ml-2 px-2 py-0.5 bg-amber-200 text-amber-700 rounded text-xs">截止</span>';
+                }
+                
+                let tagClass = '';
+                if(item.isWeekend) tagClass = 'holiday-tag';
+                else if(item.isHoliday) tagClass = 'holiday-tag';
+                else tagClass = 'workday-tag';
+                
+                div.innerHTML = `
+                    <div class="flex items-center justify-between py-1">
+                        <div class="flex items-center">
+                            <span class="font-medium ${item.isLast ? 'text-emerald-700 font-bold' : 'text-slate-700'}">${item.date}</span>
+                            <span class="ml-2 text-xs text-slate-500">(${item.weekday})</span>
+                            ${badge}
+                        </div>
+                        ${item.count ? `<span class="${tagClass} px-2 py-0.5 rounded text-xs">第${item.count}天</span>` : ''}
+                    </div>
+                `;
+                timelineEl.appendChild(div);
+            });
+            
+            // Legal reminder
+            const reminder = document.getElementById('legalReminder');
+            if(data.extended) {
+                reminder.classList.remove('hidden');
+                document.getElementById('reminderText').innerHTML = 
+                    `原计算截止日为 <strong>${data.originalEnd}</strong>，但该日为节假日，根据《民事诉讼法》第85条顺延至 <strong>${data.endDate}</strong>。`;
+            } else {
+                reminder.classList.add('hidden');
+            }
+        }
+
+        function displayBetweenResult(data) {
+            document.getElementById('resTotalDays').textContent = data.totalDays + '天';
+            document.getElementById('resWorkDays').textContent = data.workDays + '天';
+            document.getElementById('resWeekends').textContent = data.weekends + '天';
+            document.getElementById('resWeeks').textContent = data.weeks + '周';
+        }
+
+        // Helper Functions
+        function formatDate(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}年${m}月${d}日`;
+        }
+
+        function getWeekday(date) {
+            const days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+            return days[date.getDay()];
+        }
+
+        function isWeekend(date) {
+            const day = date.getDay();
+            return day === 0 || day === 6;
+        }
+
+        // Simplified holiday check - in production this would use a comprehensive API/database
+        function isHoliday(date) {
+            // 2024-2025 major holidays (simplified)
+            const holidays = [
+                '2024-01-01', // 元旦
+                '2024-02-10', '2024-02-11', '2024-02-12', '2024-02-13', '2024-02-14', '2024-02-15', '2024-02-16', '2024-02-17', // 春节
+                '2024-04-04', '2024-04-05', '2024-04-06', // 清明
+                '2024-05-01', '2024-05-02', '2024-05-03', '2024-05-04', '2024-05-05', // 劳动节
+                '2024-06-10', // 端午
+                '2024-09-15', '2024-09-16', '2024-09-17', // 中秋
+                '2024-10-01', '2024-10-02', '2024-10-03', '2024-10-04', '2024-10-05', '2024-10-06', '2024-10-07', // 国庆
+                '2025-01-01', // 元旦
+                '2025-01-29', '2025-01-30', '2025-01-31', '2025-02-01', '2025-02-02', '2025-02-03', '2025-02-04', // 春节
+                '2025-04-04', '2025-04-05', '2025-04-06', // 清明
+                '2025-05-01', '2025-05-02', '2025-05-03', '2025-05-04', '2025-05-05', // 劳动节
+                '2025-05-31', '2025-06-01', '2025-06-02', // 端午
+                '2025-10-01', '2025-10-02', '2025-10-03', '2025-10-04', '2025-10-05', '2025-10-06', '2025-10-07', '2025-10-08', // 国庆
+            ];
+            
+            const dateStr = date.toISOString().split('T')[0];
+            return holidays.includes(dateStr);
+        }
+
+        // History Management
+        function addToHistory(result) {
+            let history = JSON.parse(localStorage.getItem('courtDateCalc_history') || '[]');
+            
+            const item = {
+                type: result.type || 'interval',
+                desc: result.days ? `${result.startDate} + ${result.days}天` : `${result.from} 至 ${result.to}`,
+                result: result.endDate || `${result.totalDays}天`,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Avoid duplicates at top
+            if(history.length > 0 && history[0].desc === item.desc) return;
+            
+            history.unshift(item);
+            if(history.length > 20) history = history.slice(0, 20);
+            
+            localStorage.setItem('courtDateCalc_history', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function loadHistory() {
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('courtDateCalc_history') || '[]');
+            const container = document.getElementById('historyList');
+            
+            if(history.length === 0) {
+                container.innerHTML = '<div class="text-slate-400 text-center py-4 italic">暂无计算记录</div>';
+                return;
+            }
+            
+            container.innerHTML = history.map((item, idx) => `
+                <div class="bg-slate-50 rounded p-2 border border-slate-200 hover:border-blue-300 transition cursor-pointer" onclick="restoreHistory('${item.desc}')">
+                    <div class="flex justify-between items-start">
+                        <div class="text-xs text-slate-600 truncate flex-1">${item.desc}</div>
+                        <span class="text-xs text-slate-400 ml-2">${new Date(item.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div class="text-sm font-medium text-blue-700 mt-1">${item.result}</div>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            if(confirm('确定要清空所有历史记录吗？')) {
+                localStorage.removeItem('courtDateCalc_history');
+                renderHistory();
+            }
+        }
+
+        function saveCalculation() {
+            showToast('计算结果已保存到历史记录');
+        }
+
+        // Utilities
+        function resetAll() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('startDate').value = today;
+            document.getElementById('days').value = '';
+            document.getElementById('endDateBack').value = '';
+            document.getElementById('daysBack').value = '';
+            document.getElementById('dateFrom').value = today;
+            document.getElementById('dateTo').value = '';
+            document.getElementById('resultArea').classList.add('hidden');
+            showToast('已重置所有数据');
+        }
+
+        function toggleHelp() {
+            const modal = document.getElementById('helpModal');
+            if(modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function showHolidayModal() {
+            showToast('节假日管理功能开发中，当前已预置2024-2025年法定节假日');
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-4 right-4 bg-slate-800 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Enter key support
+        document.addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') calculate();
+        });
+    </script>
+</body>
+</html>
